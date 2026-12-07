@@ -49,10 +49,16 @@ São o coração do app. Ficam no código como **regras puras** (sem banco nem r
 1. **Custo da receita, em cadeia.** É a soma dos ingredientes diretos (quantidade × custo médio) mais a fração usada de cada sub-receita sobre o custo dela. O cookie que usa 150 g de um brigadeiro que rende 600 g leva 150/600 do custo do brigadeiro, que por sua vez sai dos ingredientes dele.
 2. **Sem ciclos.** Uma receita não pode usar, direta ou indiretamente, a si mesma. O cadastro recusa.
 3. **Primeiro o que já está pronto.** Para fazer uma receita, usa-se primeiro o estoque de sub-receita (o brigadeiro já feito e congelado). O que faltar desce até a matéria-prima. A mesma regra vale para "quanto dá para fazer" e para a lista de compras.
-4. **Quanto dá para fazer.** É o menor valor, entre os ingredientes, de estoque ÷ necessidade. O ingrediente que dá esse menor valor é o **limitante** e aparece em destaque.
+4. **Quanto dá para fazer.** É o menor valor, entre os ingredientes, de estoque ÷ necessidade, **em vezes inteiras** (2×, nunca 2,4×). O ingrediente que dá esse menor valor é o **limitante** e aparece em destaque. Quando dá 0×, a tela mostra o limitante e quanto falta dele.
 5. **Arredondar para a embalagem.** O que falta na lista de compras vira número de embalagens. Sem embalagem conhecida, mostra a quantidade.
 6. **Custo da sub-receita produzida.** O que entra no estoque ao produzir uma sub-receita entra com o custo calculado naquele momento.
 7. **Histórico congelado.** O custo gravado numa produção não muda quando os preços mudam depois.
+8. **Falta de estoque avisa, nunca bloqueia, e o estoque nunca fica negativo.** Quando o "fiz" consome mais do que o estoque registrado, o app avisa ("faltou 250 g de açúcar demerara no estoque") e oferece três saídas:
+   - **lançar a compra agora**, já preenchida com o ingrediente (o caso da compra esquecida, que assim deixa a conta certa);
+   - **ajustar o estoque** ("na verdade eu tinha X");
+   - **seguir assim**: o estoque fica em zero e a produção registra que faltou estoque.
+
+   A parte que faltou entra no custo da produção pelo último custo médio conhecido do ingrediente, para o histórico não ficar com custo zero.
 
 ## Primeira versão
 
@@ -66,9 +72,9 @@ Em ordem de entrega, cada uma usável sozinha:
 
 ## Depois
 
-Sem ordem fixa, para quando a primeira versão estiver em uso:
+Sem ordem fixa, para quando a primeira versão estiver em uso, com uma exceção: compartilhar receitas fica para o fim.
 
-- **Compartilhar receitas** com amigas: a amiga recebe uma **cópia**, porque o preço e o estoque são de cada um. O difícil é casar os ingredientes dela com os seus; na dúvida, pergunta, nunca casa errado em silêncio.
+- **Outras pessoas usando**, por **convite** (uma lista de e-mails liberados), para controlar custo e uso.
 - **Nota fiscal (NFC-e) pelo QR code**, para lançar as compras sozinho. Começa por um **spike** com cupons reais de Pernambuco: o que o portal da SEFAZ-PE devolve? Tem captcha? (Se tiver, não se contorna e o recurso muda de forma.) As descrições da nota ("ACUC DEMERARA UNIAO 1KG") precisam ser associadas ao ingrediente uma vez e lembradas.
 - **Venda:** custo por porção já entra na primeira versão; pedidos, clientes, preço sugerido com margem, embalagem e custos indiretos (gás, energia) ficam para depois.
 - **Offline completo** (marcar e lançar no mercado sem sinal e sincronizar depois).
@@ -76,6 +82,7 @@ Sem ordem fixa, para quando a primeira versão estiver em uso:
 - **Fotos** das receitas.
 - **Validade** dos ingredientes e das sub-receitas prontas.
 - **Relatórios** do histórico: quanto produzi e quanto gastei por mês.
+- **Por último, compartilhar receitas** com amigas: quem recebe ganha uma **cópia**, porque o preço e o estoque são de cada um. O difícil é casar os ingredientes de quem recebe com os de quem enviou; na dúvida, o app pergunta, nunca casa errado em silêncio. Como casar fica para quando chegar a hora.
 
 ## Tecnologia
 
@@ -120,10 +127,11 @@ Parte do que funciona no Gibidex e só troca o que fizer sentido, sempre combina
 | 06/12/2026 | Repositório **público** | Nada secreto no código; Actions sem limite de minutos. | Privado, como o Gibidex |
 | 06/12/2026 | Licença **MIT**, por enquanto | Simplicidade; o dono não quer se preocupar com isso agora. Trocar depois só vale para o código novo. | AGPL-3.0 (protegeria a monetização futura) |
 | 06/12/2026 | Tecnologia do Gibidex como ponto de partida | Já é conhecida e funciona; trocar só com motivo e combinado. | Começar do zero com outra stack |
+| 06/12/2026 | Falta de estoque no "fiz" **avisa e oferece lançar a compra, ajustar ou seguir**; o estoque nunca fica negativo | O estoque pode estar desatualizado e o app não pode atrapalhar na cozinha; estoque negativo não tem significado. Zerar sem perguntar faria a compra lançada depois deixar o estoque maior que o real; o aviso dá um caminho de um toque para lançá-la. | Bloquear o "fiz"; deixar o estoque negativo; zerar em silêncio |
+| 06/12/2026 | "Quanto dá para fazer" só em **vezes inteiras** | É o que interessa na cozinha. | Mostrar a fração (2,4×) |
+| 06/12/2026 | Outras pessoas entram **por convite** | Controlar custo e uso no começo. | Cadastro aberto a qualquer conta Google |
+| 06/12/2026 | Compartilhar receitas é **uma das últimas** coisas | Depende de tudo o mais estar maduro, e o casamento de ingredientes é o trecho mais difícil. | Fazer logo depois da primeira versão |
 
 ## Perguntas em aberto
 
-- **Estoque negativo:** se uma receita for marcada como feita sem a compra estar lançada, o estoque fica negativo (com aviso) ou o "fiz" é bloqueado? Proposta: deixar negativo com aviso, para o app nunca atrapalhar na cozinha.
-- **Quanto dá para fazer:** mostrar só vezes inteiras (2×) ou também a fração (2,4×)?
-- **Cadastro de outras pessoas:** aberto a qualquer conta Google ou por convite? Proposta: por convite no começo, para controlar custo e uso.
-- **Compartilhar receitas:** como casar os ingredientes de quem recebe (fica para quando chegar a hora).
+Nenhuma no momento. As do brainstorm foram decididas em 06/12/2026 (ver a tabela acima).
